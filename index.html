@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FRAG PDV - Controle de Estoque</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-label="FRAG">
+          <svg viewBox="0 0 430 170" role="img" aria-hidden="true">
+            <g class="frag-icon" transform="translate(12 16)">
+              <path d="M18 63 92 22l78 41-78 42-74-42Z"></path>
+              <path d="M18 63 92 105l78-42"></path>
+              <path d="M48 80 92 58l48 22"></path>
+              <path d="M18 63v33l74 42 78-42V63"></path>
+              <path d="M92 105v33"></path>
+              <path d="M48 80 18 96l47 27 27-18"></path>
+              <path d="M140 80 170 96l-51 29-27-20"></path>
+              <path d="M65 37v-24"></path>
+              <path d="M92 22V5"></path>
+              <path d="M120 37v-24"></path>
+              <path d="M80 30V17"></path>
+              <path d="M105 30V17"></path>
+              <path d="M76 69V34l16-12"></path>
+              <path d="M107 69V34l13-10"></path>
+              <path d="M92 58v47"></path>
+              <circle cx="65" cy="13" r="6"></circle>
+              <circle cx="92" cy="5" r="6"></circle>
+              <circle cx="120" cy="13" r="6"></circle>
+              <circle cx="80" cy="17" r="5"></circle>
+              <circle cx="105" cy="17" r="5"></circle>
+            </g>
+            <text x="220" y="106" class="frag-word">FRAG</text>
+          </svg>
+        </div>
+        <span class="brand-subtitle">Estoque, compras e vendas</span>
+      </div>
+
+      <nav class="nav-menu" aria-label="Menu principal">
+        <button class="nav-link active" data-view="dashboard">Dashboard</button>
+        <button class="nav-link" data-view="produtos">Cadastro de Produto</button>
+        <button class="nav-link" data-view="consulta">Consulta de Produto</button>
+        <button class="nav-link" data-view="venda">Nova Venda / PDV</button>
+        <button class="nav-link" data-view="compra">Nova Compra</button>
+        <button class="nav-link" data-view="fornecedores">Fornecedores</button>
+        <button class="nav-link" data-view="estoque">Controle de Estoque</button>
+        <button class="nav-link" data-view="movimentacoes">Movimentações</button>
+        <button class="nav-link" data-view="relatorios">Relatórios</button>
+      </nav>
+
+      <div class="operator-card">
+        <span>Operador</span>
+        <strong>Gestor do Sistema</strong>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="icon-button only-mobile" id="menuToggle" aria-label="Abrir menu">☰</button>
+        <div>
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="subtle-button" id="resetDemoData">Restaurar</button>
+        </div>
+      </header>
+
+      <section class="view active" id="view-dashboard">
+        <div class="metric-grid">
+          <article class="metric-card">
+            <span>Total de produtos</span>
+            <strong id="metricProducts">0</strong>
+          </article>
+          <article class="metric-card">
+            <span>Total em estoque</span>
+            <strong id="metricStock">0</strong>
+          </article>
+          <article class="metric-card">
+            <span>Vendas realizadas</span>
+            <strong id="metricSales">0</strong>
+          </article>
+          <article class="metric-card">
+            <span>Compras realizadas</span>
+            <strong id="metricPurchases">0</strong>
+          </article>
+          <article class="metric-card accent">
+            <span>Valor total vendido</span>
+            <strong id="metricRevenue">R$ 0,00</strong>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Produtos com Estoque Baixo</h2>
+                <p>Itens com quantidade menor ou igual a 5 unidades.</p>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Produto</th>
+                    <th>Código</th>
+                    <th>Categoria</th>
+                    <th>Estoque</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboardLowStock"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Últimas Movimentações</h2>
+                <p>Entradas e saídas registradas automaticamente.</p>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Produto</th>
+                    <th>Tipo</th>
+                    <th>Qtd.</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboardMovements"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-produtos">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Cadastro de Produto</h2>
+              <p>Cadastre, edite e exclua produtos do estoque.</p>
+            </div>
+          </div>
+
+          <form class="form-grid" id="productForm">
+            <input type="hidden" id="productId">
+            <label>
+              Nome do produto
+              <input type="text" id="productName" placeholder="Ex.: Mouse sem fio">
+            </label>
+            <label>
+              Código
+              <input type="text" id="productCode" placeholder="Ex.: MOU-001">
+            </label>
+            <label>
+              Categoria
+              <input type="text" id="productCategory" placeholder="Ex.: Periféricos">
+            </label>
+            <label>
+              Preço de venda
+              <input type="number" id="productSalePrice" min="0" step="0.01" placeholder="0,00">
+            </label>
+            <label>
+              Preço de compra
+              <input type="number" id="productPurchasePrice" min="0" step="0.01" placeholder="0,00">
+            </label>
+            <label>
+              Quantidade em estoque
+              <input type="number" id="productStock" min="0" step="1" placeholder="0">
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="primary-button">Salvar produto</button>
+              <button type="button" class="secondary-button" id="cancelProductEdit">Cancelar edição</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Produtos Cadastrados</h2>
+              <p>Lista salva no armazenamento local do navegador.</p>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Produto</th>
+                  <th>Código</th>
+                  <th>Categoria</th>
+                  <th>Venda</th>
+                  <th>Compra</th>
+                  <th>Estoque</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="productsTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="view-consulta">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Consulta de Produto</h2>
+              <p>Busque por nome, código ou categoria.</p>
+            </div>
+          </div>
+          <div class="search-row">
+            <input type="search" id="productSearch" placeholder="Digite para consultar produto">
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Produto</th>
+                  <th>Código</th>
+                  <th>Categoria</th>
+                  <th>Preço venda</th>
+                  <th>Estoque atual</th>
+                </tr>
+              </thead>
+              <tbody id="productSearchResults"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="view-venda">
+        <div class="pdv-layout">
+          <section class="pdv-workspace">
+            <div class="pdv-title">
+              <div class="pdv-mark">□</div>
+              <div>
+                <h2>Nova Venda</h2>
+                <p>Ponto de Venda - PDV</p>
+              </div>
+            </div>
+
+            <label class="search-block">
+              Buscar Produto
+              <input type="search" id="saleProductSearch" placeholder="Nome, código ou categoria">
+            </label>
+
+            <div class="found-count" id="saleFoundCount">0 produto(s) encontrado(s)</div>
+            <div class="product-results" id="saleProductResults"></div>
+
+            <section class="panel compact-panel">
+              <div class="panel-header">
+                <h2>Itens da Venda</h2>
+              </div>
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Produto</th>
+                      <th>Quantidade</th>
+                      <th>Preço Unit.</th>
+                      <th>Subtotal</th>
+                      <th>Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody id="saleCartTable"></tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+
+          <aside class="sale-summary">
+            <h2>Resumo da Venda</h2>
+            <div class="summary-line">
+              <span>Itens no carrinho</span>
+              <strong id="saleItemsCount">0</strong>
+            </div>
+            <div class="summary-total">
+              <span>Valor Total</span>
+              <strong id="saleTotal">R$ 0,00</strong>
+            </div>
+            <label class="check-card">
+              <span>Gerar Nota Fiscal</span>
+              <input type="checkbox" id="saleInvoice">
+            </label>
+            <button class="primary-button full-button" id="finishSale">Finalizar Venda</button>
+            <p class="hint">Ao finalizar, a saída do estoque será registrada automaticamente.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="view-compra">
+        <div class="split-layout">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Nova Compra</h2>
+                <p>Registre entradas de estoque por fornecedor.</p>
+              </div>
+            </div>
+
+            <label class="field-block">
+              Fornecedor
+              <select id="purchaseSupplier"></select>
+            </label>
+
+            <label class="search-block">
+              Buscar produto
+              <input type="search" id="purchaseProductSearch" placeholder="Nome, código ou categoria">
+            </label>
+
+            <div class="product-results purchase-results" id="purchaseProductResults"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Itens da Compra</h2>
+                <p>Informe as quantidades compradas antes de finalizar.</p>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Produto</th>
+                    <th>Quantidade</th>
+                    <th>Custo Unit.</th>
+                    <th>Subtotal</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="purchaseCartTable"></tbody>
+              </table>
+            </div>
+            <div class="checkout-footer">
+              <div>
+                <span>Total da compra</span>
+                <strong id="purchaseTotal">R$ 0,00</strong>
+              </div>
+              <button class="primary-button" id="finishPurchase">Finalizar compra</button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-fornecedores">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Cadastro de Fornecedor</h2>
+              <p>Gerencie fornecedores usados nas compras.</p>
+            </div>
+          </div>
+
+          <form class="form-grid" id="supplierForm">
+            <input type="hidden" id="supplierId">
+            <label>
+              Nome
+              <input type="text" id="supplierName" placeholder="Ex.: Tech Distribuidora">
+            </label>
+            <label>
+              CNPJ
+              <input type="text" id="supplierCnpj" placeholder="00.000.000/0000-00">
+            </label>
+            <label>
+              Telefone
+              <input type="tel" id="supplierPhone" placeholder="(00) 00000-0000">
+            </label>
+            <label>
+              Email
+              <input type="email" id="supplierEmail" placeholder="contato@empresa.com">
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="primary-button">Salvar fornecedor</button>
+              <button type="button" class="secondary-button" id="cancelSupplierEdit">Cancelar edição</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Fornecedores Cadastrados</h2>
+              <p>Lista de contatos comerciais.</p>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>CNPJ</th>
+                  <th>Telefone</th>
+                  <th>Email</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="suppliersTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="view-estoque">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Controle de Estoque</h2>
+              <p>Produtos com estoque menor ou igual a 5 ficam destacados.</p>
+            </div>
+            <label class="inline-filter">
+              Categoria
+              <select id="stockCategoryFilter"></select>
+            </label>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Produto</th>
+                  <th>Código</th>
+                  <th>Categoria</th>
+                  <th>Preço venda</th>
+                  <th>Estoque</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="stockTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="view-movimentacoes">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Movimentações</h2>
+              <p>Histórico automático de entradas e saídas.</p>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Produto</th>
+                  <th>Tipo</th>
+                  <th>Quantidade</th>
+                  <th>Origem</th>
+                </tr>
+              </thead>
+              <tbody id="movementsTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="view-relatorios">
+        <div class="metric-grid">
+          <article class="metric-card">
+            <span>Total de vendas</span>
+            <strong id="reportSalesTotal">0</strong>
+          </article>
+          <article class="metric-card">
+            <span>Total de compras</span>
+            <strong id="reportPurchasesTotal">0</strong>
+          </article>
+          <article class="metric-card accent">
+            <span>Produto mais vendido</span>
+            <strong id="reportBestProduct">-</strong>
+          </article>
+          <article class="metric-card warning">
+            <span>Produtos com estoque baixo</span>
+            <strong id="reportLowStockCount">0</strong>
+          </article>
+          <article class="metric-card accent">
+            <span>Valor total vendido</span>
+            <strong id="reportRevenueTotal">R$ 0,00</strong>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Produtos Mais Vendidos</h2>
+                <p>Ranking calculado a partir das vendas finalizadas.</p>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Produto</th>
+                    <th>Quantidade vendida</th>
+                    <th>Valor vendido</th>
+                  </tr>
+                </thead>
+                <tbody id="bestProductsTable"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Estoque Baixo</h2>
+                <p>Produtos que precisam de atenção para reposição.</p>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Produto</th>
+                    <th>Categoria</th>
+                    <th>Estoque</th>
+                  </tr>
+                </thead>
+                <tbody id="reportLowStockTable"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
